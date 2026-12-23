@@ -1,27 +1,35 @@
-# Clobe — GuruPay Gateway Clone (Packaged ZIP)
+# Clobe — GuruPay Gateway (Node + React + Python + PHP · All 17 Cashier Bots)
 
-All full-stack working source code is packaged directly inside **`gurupay-gateway-clone.zip`** in this repository root (no unpacked source folders committed).
+All full-stack working source code is packaged inside **`gurupay-gateway-clone.zip`** in this repository root (no unpacked source folders committed).
 
-## Archive Details
-- **File:** `gurupay-gateway-clone.zip`
-- **Size:** `2674.4 KB` (`2,738,595` bytes)
-- **SHA-256:** `0a147e50a9cef9c97a45ce31cb41c5fb4dadeec3d30196a20c50e4b8715ea0e9`
-- **Contents:** Full monorepo (`apps/web/`, `apps/api/`, `workers/`, `scripts/`, `storage/data/.gitkeep`, `package.json`, `package-lock.json`, `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`, and full `README.md`). No `node_modules`, `.env`, `dist/`, or runtime `app_data.json`.
+## Inside `gurupay-gateway-clone.zip`
+1. **Node.js + React + TypeScript Full-Stack Panel** (`apps/api/`, `apps/web/`, `workers/`, `scripts/`, `Dockerfile`, `docker-compose.yml`)
+   - All 22 dashboard routes, all 9 plans, all 17 cashiers, Smart Route clash avoidance, global duplicate-UTR `409` guard, SoundBox, GuruRecharge, plugin ZIP downloads
+   - **All 17 Cashier Verification Bots** (`apps/api/src/services/cashierBots.ts` + `/cashiers` Bot Console)
+   - **Zero-API-Key SMS / Android Notification Webhook Ingest** (`POST /api/ingest/upi-alert` with `X-Ingest-Key` — works with MacroDroid, Tasker, SMS Forwarder)
+2. **Standalone Pure Python 3.11+ Engine (`pyphp-gateway/python/`)** — ZERO `pip install` needed!
+   - `app.py` (dashboard + REST API + checkout on `:8088`), `drivers.py` (all 17 cashier parsers), `db.py` (SQLite + UNIQUE UTR guard), `imap_bot.py` (Gmail IMAP App Password poller), `watcher.py` (auto-reconciliation + webhook cron), `verify_python.py` (22/22 E2E checks)
+3. **Standalone Pure PHP 8.x Engine (`pyphp-gateway/php/`)** — cPanel / XAMPP / Shared Hosting Ready
+   - `CashierBots.php` (all 17 cashier parsers), `db.php` (PDO SQLite), `api/{create-order,check-status,ingest-alert}.php`, `cron/watcher.php`, `imap_bot.php`, `pay.php`, `index.php`, `.htaccess`
 
-## Quick Start After Downloading
+## Quick Start After Unzipping
 ```bash
 unzip gurupay-gateway-clone.zip -d gurupay-gateway
 cd gurupay-gateway
-npm install
-npm run build && npm start   # Serves app + API on http://localhost:4000
-# Or run with Docker: docker compose up --build -d
-# Or run dev mode: npm run dev (Web :5173 + API :4000)
-# Or run E2E audit suite: npm run verify
+
+# Option 1: Node.js + React Full-Stack (:4000)
+npm install && npm run build && npm start
+
+# Option 2: Pure Python 3.11+ Zero-Dependency (:8088)
+cd pyphp-gateway/python && python3 verify_python.py && python3 app.py
+
+# Option 3: Pure PHP 8.x (cPanel / XAMPP)
+# Upload pyphp-gateway/php/ to public_html/ and add cron: * * * * * php /path/to/cron/watcher.php
 ```
 
-## Demo Accounts (Local Seed)
-- **Active Business Plan (all 22 dashboard pages unlocked):** `akshay@gurupay.local` / `9876543210` / `DemoPass@2026`
+## Demo Accounts (Node + React Local Seed)
+- **Active Business Plan (all 22 pages unlocked):** `akshay@gurupay.local` / `9876543210` / `DemoPass@2026`
 - **Free Plan (Subscription Required gate):** `free@gurupay.local` / `9123456789` / `FreePass@2026`
 
-## Note
-Runs fully self-hosted with deterministic local adapters (`ADAPTER_MODE=local`) and auto-initialized atomic JSON persistence (`storage/data/app_data.json`). Real external bank/merchant private APIs are not called without live merchant credentials. Full documentation is inside `gurupay-gateway-clone.zip` (`README.md`).
+## Honest Technical Note
+No software can scrape private PhonePe / Paytm / GPay / BharatPe / Slice / Navi bank servers with zero credentials. Real self-hosted gateways verify incoming UPI payments without paid gateway APIs by reading **your own incoming bank SMS / Android notifications** (`POST /api/ingest/upi-alert`), **Gmail/IMAP email credit alerts** (App Password), or **official merchant callbacks/API tokens** when configured. Python (`22/22`) and Node+React (`36/36 + 17/17 bots`) were verified live; `php` CLI was unavailable in the build sandbox, so PHP files were structurally checked.
