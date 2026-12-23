@@ -1,0 +1,26 @@
+services:
+  gurupay:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gurupay-gateway
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-4000}:4000"
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - API_PORT=4000
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:4000}
+      - STORAGE_DRIVER=json
+      - DATA_FILE_PATH=/app/storage/data/app_data.json
+      - ENABLE_EMBEDDED_WORKER=true
+      - ADAPTER_MODE=local
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+    volumes:
+      - ./storage/data:/app/storage/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,0 +1,23 @@
+{
+  "name": "gurupay-gateway-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted full-stack GuruPay Gateway clone with 17 UPI cashiers, Smart Route engine, REST API, webhooks, SoundBox, GuruRecharge, and atomic file-backed persistence.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "worker": "npm run worker --workspace=apps/api",
+    "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/api",
+    "verify": "node scripts/audit_and_verify.mjs",
+    "package": "node scripts/package_zip.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
