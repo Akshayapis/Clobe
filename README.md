@@ -1,87 +1,27 @@
-# GuruPay Gateway — Self-Hosted Full-Stack Clone
+# Clobe — GuruPay Gateway Clone (Packaged ZIP)
 
-A complete, self-contained, zero-stub full-stack re-implementation of **GuruPay Gateway** (`https://www.gurupaygateway.com`), featuring:
+All full-stack working source code is packaged directly inside **`gurupay-gateway-clone.zip`** in this repository root (no unpacked source folders committed).
 
-- **All 17 UPI Cashiers** with multi-step onboarding wizard (OTP Login, Merchant Token, Google Session, Direct Bank VPA, API/Seller Key)
-- **Smart Route Engine** (`round_robin`, `least_load`, `priority`, `failover`), same-amount clash avoidance, daily volume caps, and global duplicate-UTR guard (`409 Conflict`)
-- **All 22 Authenticated Dashboard Pages** matching the GuruPay sidebar & light/dark aesthetics
-- **All 9 Subscription Plans** (`Basic ₹0` through `Enterprise Infinity ₹6,390/mo`) + **Subscription Required** gate view
-- **Exact REST API Contracts**: `POST /api/create-order` & `POST /api/check-status` (`api_key` in JSON body, plus `X-Guru-Key` fallback), live API Playground in `/docs`, webhook loopback sink, and downloadable **WooCommerce**, **WordPress**, and **WHMCS** plugin `.zip` archives
-- **Virtual SoundBox** (Web Speech API voice announcer in English/Hindi/Hinglish), **GuruRecharge** (Prepaid/Postpaid/DTH/Electricity/FASTag/Broadband), **Wallet**, **Refer to Earn**, **Spin Wheel**, **Support Tickets**, **Manage Staff**, and **Live Logs**
-- **Auto-Initialized Atomic File-Backed Persistence** (`storage/data/app_data.json`) with mutex lock + temp-file + `fsync` + atomic rename (swappable via `STORAGE_DRIVER` config)
+## Archive Details
+- **File:** `gurupay-gateway-clone.zip`
+- **Size:** `2674.4 KB` (`2,738,595` bytes)
+- **SHA-256:** `0a147e50a9cef9c97a45ce31cb41c5fb4dadeec3d30196a20c50e4b8715ea0e9`
+- **Contents:** Full monorepo (`apps/web/`, `apps/api/`, `workers/`, `scripts/`, `storage/data/.gitkeep`, `package.json`, `package-lock.json`, `Dockerfile`, `docker-compose.yml`, `.env.example`, `.gitignore`, and full `README.md`). No `node_modules`, `.env`, `dist/`, or runtime `app_data.json`.
 
----
-
-## Quick Start (Zero API Keys Required)
-
+## Quick Start After Downloading
 ```bash
-# 1. Install workspace dependencies
+unzip gurupay-gateway-clone.zip -d gurupay-gateway
+cd gurupay-gateway
 npm install
-
-# 2. (Optional) copy .env.example to .env to customize ports/seed credentials
-cp .env.example .env
-
-# 3. Development mode (API on :4000, Web Vite on :5173 with /api proxy)
-npm run dev
-
-# 4. Production build & single-port serve (serves built SPA + API on :4000)
-npm run build
-npm start
-
-# 5. Standalone background worker (optional — embedded worker is enabled by default)
-npm run worker
-
-# 6. Automated Audit & E2E Verification Suite
-npm run verify
-
-# 7. Package deliverable zip archive
-npm run package
+npm run build && npm start   # Serves app + API on http://localhost:4000
+# Or run with Docker: docker compose up --build -d
+# Or run dev mode: npm run dev (Web :5173 + API :4000)
+# Or run E2E audit suite: npm run verify
 ```
 
-### Docker Deployment
+## Demo Accounts (Local Seed)
+- **Active Business Plan (all 22 dashboard pages unlocked):** `akshay@gurupay.local` / `9876543210` / `DemoPass@2026`
+- **Free Plan (Subscription Required gate):** `free@gurupay.local` / `9123456789` / `FreePass@2026`
 
-```bash
-docker compose up --build -d
-```
-
----
-
-## Default Local Demo Accounts (Override via `.env`)
-
-- **Active Business Plan (`Akshay`)**: `akshay@gurupay.local` / `9876543210` / `DemoPass@2026` (all 22 pages unlocked)
-- **Free Plan (`Subscription Required` gate demo)**: `free@gurupay.local` / `9123456789` / `FreePass@2026`
-
-> Note: Passwords are stored salted & hashed using Node.js `crypto.scryptSync`. Never commit real credentials into `.env` or source code.
-
----
-
-## Monorepo Layout
-
-```
-apps/
-  api/          Express + TypeScript REST API, Smart Route engine, adapters, ZIP builder
-  web/          React 19 + Vite + TypeScript + Tailwind CSS frontend (all 22+ routes)
-workers/
-  pending_watcher.ts   Background expiry watcher & session alert runner
-storage/
-  data/         Auto-created app_data.json (gitignored)
-scripts/
-  dev.mjs              Dual dev launcher
-  audit_and_verify.mjs Automated E2E verification script
-  package_zip.mjs      Clean deliverable ZIP packager + SHA-256 checksum
-Dockerfile / docker-compose.yml / .env.example
-```
-
----
-
-## Local Adapters & Fallbacks
-
-| External Service | Local Default Adapter | Env Override |
-| --- | --- | --- |
-| Database | Atomic JSON file (`storage/data/app_data.json`) | `STORAGE_DRIVER`, `DATA_FILE_PATH` |
-| Cashier OTP / Session Verification | Deterministic local challenge generator displaying sandbox OTP in UI | `ADAPTER_MODE=local` |
-| Webhooks | Real HTTP POST to local loopback sink (`/api/internal/webhook-sink`) or external URLs when `ADAPTER_MODE=live` | `ADAPTER_MODE`, `WEBHOOK_TIMEOUT_MS` |
-| Telegram Alerts | Structured message logged to Live Logs | `TELEGRAM_BOT_TOKEN` |
-| Email Alerts | Structured log adapter | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` |
-| SoundBox | Browser Web Speech API (`speechSynthesis`) + visual fallback | Client-side |
-| GuruRecharge | Deterministic commission & operator ref simulator | `ADAPTER_MODE=local` |
+## Note
+Runs fully self-hosted with deterministic local adapters (`ADAPTER_MODE=local`) and auto-initialized atomic JSON persistence (`storage/data/app_data.json`). Real external bank/merchant private APIs are not called without live merchant credentials. Full documentation is inside `gurupay-gateway-clone.zip` (`README.md`).
